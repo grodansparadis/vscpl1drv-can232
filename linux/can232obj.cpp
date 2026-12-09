@@ -85,8 +85,8 @@ bool CCAN232Obj::open(const char *pDevice, unsigned long flags)
     unsigned char nSpeed = 4; // 125k
 
 
-    // if open we have noting to do
-    if (0 != m_can232obj.m_comm.getFD()) return 0;
+    // if open we have nothing to do
+    if (m_can232obj.m_comm.isOpen()) return 0;
 
     m_can232obj.m_bRun = true;
 
