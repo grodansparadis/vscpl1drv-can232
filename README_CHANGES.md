@@ -7,6 +7,8 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Fix the Linux open check: a closed port (fd -1) was taken as open, so the serial port was never opened
+- Build against vscp master 6161b4765 (Comm::isOpen() fix)
 - Build against the latest vscp master (d75d4f5c6)
 - Fix the CI checksum step: readable SHA256SUMS files, bash 3.2 on macOS, and jobs that run in a subfolder
 - Replace the third-party/vscp git submodule with CMake FetchContent (same pinned commit)
