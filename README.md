@@ -1,5 +1,8 @@
 # vscpl1drv-can232 - VSCP Level I driver for CAN232
 
+**Documentation:** <https://grodansparadis.github.io/vscpl1drv-can232/>
+
+
 [![Linux CI](https://github.com/grodansparadis/vscpl1drv-can232/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/grodansparadis/vscpl1drv-can232/actions/workflows/linux-ci.yml)
 [![Windows CI](https://github.com/grodansparadis/vscpl1drv-can232/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/grodansparadis/vscpl1drv-can232/actions/workflows/windows-ci.yml)
 [![macOS CI](https://github.com/grodansparadis/vscpl1drv-can232/actions/workflows/macos-ci.yml/badge.svg)](https://github.com/grodansparadis/vscpl1drv-can232/actions/workflows/macos-ci.yml)
