@@ -14,7 +14,7 @@ vscpl1drv-can232
 
 This CANAL driver interface is for the can232 adapter from Lawicel (or other slcan hardware). This is a low cost CAN adapter that connects to one of the serial communication ports on a computer. The driver can handle the adapter in both polled and non polled mode, which handled transparently to the user. It is recommended however that the following settings are made before real life use.
 
-* Set the baud rate for the device to 115200. You do this with the U1 command. This is the default baud rate used by this driver.
+* Set the baud rate for the device to 115200. You do this with the U1 command. This is the default baud rate of this driver on Windows; on Linux and macOS the default is 57600.
 * Set auto poll mode by issuing the X1 command.
 * Enable the time stamp by issuing the Z1 command.
 
@@ -24,7 +24,7 @@ The configuration string has the following format (note that all values can be e
 
 > comport;baudrate;mask;filter;bus-speed[;btr0;btr1]
 
-If no device string is given COM1/ttyS0 will be used. Baud rate will be set to 115200 baud and the filter/mask to fully open. The CAN bit rate will be 125Kbps.
+If no device string is given COM1/ttyS0 will be used. Baud rate will be set to 115200 baud (57600 on Linux and macOS) and the filter/mask are left as the adapter has them. The CAN bit rate will be 125Kbps.
 
 ###  comport
 The serial communication port to use. For windows use 1,2,3... for Linux use /dev/ttyS0, /dev/ttyUSB1 etc.
@@ -36,7 +36,7 @@ A valid baud rate for the **serial interface** ( for example. 9600 ).
 The mask for the adapter. Read the Lawicel CAN232 manual on how to set this. It is not the same as for CANAL/VSCP.
 
 ### filter
-The filter for the adapter. Read the Lawicel CAN232 manual on how to set this. It is not the same as for CANAL.
+The filter for the adapter. Read the Lawicel CAN232 manual on how to set this. It is not the same as for CANAL. The filter is sent as the acceptance code (M) and the mask as the acceptance mask (m) before the channel is opened, but only when one of them is not 0.
 
 ### bus-speed
 is the speed or the **CAN interface**. Valid values are
@@ -54,7 +54,7 @@ is the speed or the **CAN interface**. Valid values are
 | 1000 | 1Mbps |
 
 ### btr0/btr1 (Optional.)
-Instead of setting a bus-speed you can set the SJA1000 BTR0/BTR1 values directly. If both are set the bus_speed parameter is ignored.
+Instead of setting a bus-speed you can set the SJA1000 BTR0/BTR1 values directly, in decimal or in hexadecimal with 0x. If either is not 0 the bus_speed parameter is ignored.
 
 ## Flags
 

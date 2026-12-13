@@ -15,10 +15,10 @@ All parts are optional.
 | :--- | :------ | :---------- |
 | `comport` | Linux `/dev/ttyS0`, Windows `1` | The serial port. Linux and macOS: a device such as `/dev/ttyUSB0`. Windows: the number of the COM port (`5` for COM5). |
 | `baudrate` | Linux 57600, Windows 115200 | Baud rate of the serial port. It must be the rate set in the adapter. |
-| `mask` | 0 | Read but not used at open (see below). Decimal or hex with `0x`. |
-| `filter` | 0 | Read but not used at open. |
+| `mask` | 0 | The adapter's acceptance mask (see below). Decimal or hex with `0x`. |
+| `filter` | 0 | The adapter's acceptance code. Decimal or hex with `0x`. |
 | `bus-speed` | 125 | CAN bit rate in kbit/s: 10, 20, 50, 100, 125, 250, 500, 800 or 1000. |
-| `btr0`, `btr1` | | SJA1000 bit timing registers, **decimal**. When either is not 0 they are used instead of `bus-speed`. |
+| `btr0`, `btr1` | | SJA1000 bit timing registers, decimal or hex with `0x`. When either is not 0 they are used instead of `bus-speed`. |
 
 Examples:
 
@@ -26,7 +26,7 @@ Examples:
 | :----- | :---- |
 | `/dev/ttyUSB0;115200;0;0;500` | USB serial adapter at 115200 baud, CAN at 500 kbit/s |
 | `5;115200;0;0;1000` | COM5 at 115200 baud, CAN at 1 Mbit/s (Windows) |
-| `/dev/ttyUSB1;57600;0;0;0;9;28` | CAN at 50 kbit/s with BTR0 = 0x09, BTR1 = 0x1C |
+| `/dev/ttyUSB1;57600;0;0;0;0x09;0x1C` | CAN at 50 kbit/s with BTR0 = 0x09, BTR1 = 0x1C (`9;28` is the same in decimal) |
 
 `CanalSetBaudrate` is not supported; the CAN bit rate is set at open.
 
@@ -37,10 +37,18 @@ Not used. Set them to 0.
 ## Filter and mask
 
 The adapter has its own acceptance code and mask (SJA1000 style, see the
-CAN232 manual); they do not work like the CANAL filter. `CanalSetFilter` and
-`CanalSetMask` send them to the adapter (`M` and `m` commands). The mask and
-filter in the configuration string are not sent; the adapter receives all
-frames after open.
+CAN232 manual); they do not work like the CANAL filter. In the SJA1000 mask a
+bit set to 1 means "don't care", so `m` = `0xFFFFFFFF` receives everything.
+
+When the mask or the filter in the configuration string is not 0, the driver
+sends the filter as the acceptance code (`M` command) and the mask as the
+acceptance mask (`m` command) before it opens the channel. With both at 0 it
+sends neither, and the adapter keeps its own setting (all frames after power
+on).
+
+`CanalSetFilter` and `CanalSetMask` also send `M` and `m`, but the CAN232
+takes these commands only while the channel is closed, so after open they
+are normally refused. Use the configuration string instead.
 
 ## Use it in the VSCP daemon
 

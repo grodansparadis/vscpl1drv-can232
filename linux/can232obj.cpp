@@ -133,13 +133,17 @@ bool CCAN232Obj::open(const char *pDevice, unsigned long flags)
     p = strtok_r(NULL, ";", &saveptr);
     if (NULL != p) busspeed = atol(p);
 
-    // BTR0
+    // BTR0 (decimal, or hexadecimal with 0x)
     p = strtok_r(NULL, ";", &saveptr);
-    if (NULL != p) btr0 = atoi(p);
+    if (NULL != p) {
+        btr0 = strtoul(p, NULL, ((NULL != strstr(p, "0x")) || (NULL != strstr(p, "0X"))) ? 16 : 10);
+    }
 
-    // BTR1
+    // BTR1 (decimal, or hexadecimal with 0x)
     p = strtok_r(NULL, ";", &saveptr);
-    if (NULL != p) btr1 = atoi(p);
+    if (NULL != p) {
+        btr1 = strtoul(p, NULL, ((NULL != strstr(p, "0x")) || (NULL != strstr(p, "0X"))) ? 16 : 10);
+    }
 
     //----------------------------------------------------------------------
     // Open Serial Port
@@ -310,7 +314,7 @@ bool CCAN232Obj::open(const char *pDevice, unsigned long flags)
     // Set bitrate
     //----------------------------------------------------------------------
     if (btr0 || btr1) {
-        sprintf(szCmd, "s%2X%2X\r", btr0, btr1);
+        sprintf(szCmd, "s%02X%02X\r", btr0 & 0xff, btr1 & 0xff);
         if (!m_can232obj.m_comm.comm_puts(szCmd, strlen(szCmd), true)) {
             m_can232obj.m_bRun = false;
             m_can232obj.m_comm.close();
@@ -331,6 +335,24 @@ bool CCAN232Obj::open(const char *pDevice, unsigned long flags)
         printf("%02X ", szResponse[i]);
     }
     printf("]\n");
+
+    //----------------------------------------------------------------------
+    // Acceptance code and mask from the configuration string. The adapter
+    // only takes them while the channel is closed. They are written as they
+    // are (SJA1000 format, a mask bit set to 1 means "don't care"), and only
+    // when one of them is given, so 0;0 keeps the adapter's own setting.
+    //----------------------------------------------------------------------
+    if (nMask || nFilter) {
+        sprintf(szCmd, "M%8.8lX\r", nFilter);
+        m_can232obj.m_comm.comm_puts(szCmd, strlen(szCmd), true);
+        *szResponse = 0;
+        m_can232obj.m_comm.comm_gets(szResponse, sizeof(szResponse), 10000);
+
+        sprintf(szCmd, "m%8.8lX\r", nMask);
+        m_can232obj.m_comm.comm_puts(szCmd, strlen(szCmd), true);
+        *szResponse = 0;
+        m_can232obj.m_comm.comm_gets(szResponse, sizeof(szResponse), 10000);
+    }
 
     //----------------------------------------------------------------------
     // Open CAN Bus

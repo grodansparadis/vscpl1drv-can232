@@ -101,7 +101,7 @@ long CCAN232Obj::open( const char *pDevice, unsigned long flags )
 	p = strtok( NULL, ";" );
 	if ( NULL != p ) {		
 		if ( ( NULL != strstr( p, "0x" ) ) || ( NULL != strstr( p, "0X" ) )  ) {
-			sscanf( p + 2, "%x", &nMask );
+			sscanf( p + 2, "%lx", &nMask );
 		}
 		else {
 			nMask = atol( p );
@@ -112,7 +112,7 @@ long CCAN232Obj::open( const char *pDevice, unsigned long flags )
 	p = strtok( NULL, ";" );
 	if ( NULL != p ) {		
 		if ( ( NULL != strstr( p, "0x" ) ) || ( NULL != strstr( p, "0X" ) )  ) {
-			sscanf( p + 2, "%x", &nFilter );
+			sscanf( p + 2, "%lx", &nFilter );
 		}
 		else {
 			nFilter = atol( p );
@@ -123,13 +123,17 @@ long CCAN232Obj::open( const char *pDevice, unsigned long flags )
 	p = strtok( NULL, ";" );
 	if ( NULL != p ) busspeed = atol( p );
 
-	// BTR0
+	// BTR0 (decimal, or hexadecimal with 0x)
 	p = strtok( NULL, ";" );
-	if ( NULL != p ) btr0 = atoi( p );
+	if ( NULL != p ) {
+		btr0 = (unsigned char)strtoul( p, NULL, ( ( NULL != strstr( p, "0x" ) ) || ( NULL != strstr( p, "0X" ) ) ) ? 16 : 10 );
+	}
 
-	// BTR1
+	// BTR1 (decimal, or hexadecimal with 0x)
 	p = strtok( NULL, ";" );
-	if ( NULL != p ) btr1 = atoi( p );
+	if ( NULL != p ) {
+		btr1 = (unsigned char)strtoul( p, NULL, ( ( NULL != strstr( p, "0x" ) ) || ( NULL != strstr( p, "0X" ) ) ) ? 16 : 10 );
+	}
 
 	if ( m_can232obj.m_comm.init( nComPort, nBaudRate, 8, NOPARITY, ONESTOPBIT, HANDSHAKE_NONE ) ) {
 		h = 1;
@@ -213,7 +217,7 @@ long CCAN232Obj::open( const char *pDevice, unsigned long flags )
 
 	// Set bitrate
 	if ( btr0 || btr1 ) {
-		sprintf( szCmd, "s%2X%2X", btr0, btr1 );
+		sprintf( szCmd, "s%02X%02X", btr0, btr1 );
 		if ( !m_can232obj.m_comm.sendCommand( szCmd, "\r" ) ) {
 			m_can232obj.m_comm.close();
 			return 0;
@@ -225,6 +229,17 @@ long CCAN232Obj::open( const char *pDevice, unsigned long flags )
 			m_can232obj.m_comm.close();
 			return 0;
 		}
+	}
+
+	// Acceptance code and mask from the configuration string. The adapter
+	// only takes them while the channel is closed. They are written as they
+	// are (SJA1000 format, a mask bit set to 1 means "don't care"), and only
+	// when one of them is given, so 0;0 keeps the adapter's own setting.
+	if ( nMask || nFilter ) {
+		sprintf( szCmd, "M%8.8lX", nFilter );
+		m_can232obj.m_comm.sendCommand( szCmd, "\r" );
+		sprintf( szCmd, "m%8.8lX", nMask );
+		m_can232obj.m_comm.sendCommand( szCmd, "\r" );
 	}
 
 	// Open
