@@ -63,3 +63,10 @@ MIT License. See [COPYRIGHT](linux/doc-pak/COPYRIGHT) for details.
 ----
 
 Copyright © 2000-2026 Ake Hedman and contributors, [the VSCP project](https://www.vscp.org)
+
+## Manual as PDF
+
+The whole manual is available as a PDF:
+[vscpl1drv-can232.pdf](https://github.com/grodansparadis/vscpl1drv-can232/releases/download/docs-latest/vscpl1drv-can232.pdf) (latest, made from the docs on master).
+Every release includes the PDF manual of its own version, made by the
+**PDF manual** workflow; see [docs/tools/README.md](docs/tools/README.md).

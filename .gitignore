@@ -45,3 +45,6 @@ linux/vscpl1drv-can232.so.*
 
 # Codacy tooling
 .codacy/
+
+# PDF manual made locally (docs tools/make-pdf.mjs)
+/docs/vscpl1drv-can232.pdf
