@@ -146,6 +146,24 @@ public:
 	*/
 	int  readMsg( canalMsg *pMsg );
 
+	/*!
+		Read a message, waiting for one if the input queue is empty
+		@param pMsg Pointer to CAN message
+		@param timeout Time to wait in milliseconds, 0 waits forever
+		@return CANAL_ERROR_SUCCESS, CANAL_ERROR_TIMEOUT, CANAL_ERROR_NOT_OPEN
+				or CANAL_ERROR_PARAMETER
+	*/
+	int  readMsgBlocking( canalMsg *pMsg, unsigned long timeout );
+
+	/*!
+		Queue a message for sending, waiting for room if the output queue is full
+		@param pMsg Pointer to CAN message
+		@param timeout Time to wait in milliseconds, 0 waits forever
+		@return CANAL_ERROR_SUCCESS, CANAL_ERROR_TIMEOUT, CANAL_ERROR_NOT_OPEN
+				or CANAL_ERROR_PARAMETER
+	*/
+	int  writeMsgBlocking( PCANALMSG pMsg, unsigned long timeout );
+
 
 	/*!
 		Set filter(code) and mask
@@ -192,6 +210,18 @@ public:
 					
 	*/
 	pthread_mutex_t m_can232ObjMutex;
+
+	/*!
+		Signalled (with m_can232ObjMutex) when a message is added to the
+		input queue or the driver is closed
+	*/
+	pthread_cond_t m_rcvCond;
+
+	/*!
+		Signalled (with m_can232ObjMutex) when a message is taken from the
+		output queue or the driver is closed
+	*/
+	pthread_cond_t m_sndCond;
 
 
 	/*!

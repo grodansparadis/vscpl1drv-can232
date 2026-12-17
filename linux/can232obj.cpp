@@ -24,6 +24,8 @@
 
 #include "can232obj.h"
 #include "stdio.h"
+#include <errno.h>
+#include <time.h>
 
 // Prototypes
 void *workThread(void *p);
@@ -43,6 +45,8 @@ CCAN232Obj::CCAN232Obj()
     dll_init(&m_can232obj.m_rcvList, SORT_NONE);
     dll_init(&m_can232obj.m_sndList, SORT_NONE);
     pthread_mutex_init(&m_can232ObjMutex, NULL);
+    pthread_cond_init(&m_rcvCond, NULL);
+    pthread_cond_init(&m_sndCond, NULL);
 }
 
 CCAN232Obj::~CCAN232Obj()
@@ -50,6 +54,8 @@ CCAN232Obj::~CCAN232Obj()
     close(); // Close comm channel in case its open
     dll_removeAllNodes(&m_can232obj.m_rcvList);
     dll_removeAllNodes(&m_can232obj.m_sndList);
+    pthread_cond_destroy(&m_rcvCond);
+    pthread_cond_destroy(&m_sndCond);
     pthread_mutex_destroy(&m_can232ObjMutex);
 }
 
@@ -429,6 +435,12 @@ int CCAN232Obj::close(void)
     // Do nothing if already terminated (exchange makes concurrent close safe)
     if (!m_can232obj.m_bRun.exchange(false)) return 1;
 
+    // Wake callers blocked in readMsgBlocking/writeMsgBlocking
+    LOCK_MUTEX(m_can232ObjMutex);
+    pthread_cond_broadcast(&m_rcvCond);
+    pthread_cond_broadcast(&m_sndCond);
+    UNLOCK_MUTEX(m_can232ObjMutex);
+
     // Wait for the worker thread to terminate before touching the port
     pthread_join(m_threadId, NULL);
 
@@ -497,6 +509,111 @@ int CCAN232Obj::readMsg(canalMsg *pMsg)
     }
 
     UNLOCK_MUTEX(m_can232ObjMutex);
+
+    return rv;
+}
+
+//------------------------------------------------------------------------------
+//  deadlineIn
+//
+//  Absolute CLOCK_REALTIME time timeout milliseconds from now, for
+//  pthread_cond_timedwait.
+//------------------------------------------------------------------------------
+
+static void deadlineIn(struct timespec *ts, unsigned long timeout)
+{
+    clock_gettime(CLOCK_REALTIME, ts);
+    ts->tv_sec += timeout / 1000;
+    ts->tv_nsec += static_cast<long>(timeout % 1000) * 1000000L;
+    if (ts->tv_nsec >= 1000000000L) {
+        ts->tv_sec += 1;
+        ts->tv_nsec -= 1000000000L;
+    }
+}
+
+//------------------------------------------------------------------------------
+//  readMsgBlocking
+//------------------------------------------------------------------------------
+
+int CCAN232Obj::readMsgBlocking(canalMsg *pMsg, unsigned long timeout)
+{
+    int rv = CANAL_ERROR_TIMEOUT;
+    struct timespec deadline;
+
+    if (NULL == pMsg) return CANAL_ERROR_PARAMETER;
+    if (!m_can232obj.m_bRun) return CANAL_ERROR_NOT_OPEN;
+
+    if (timeout) deadlineIn(&deadline, timeout);
+
+    LOCK_MUTEX(m_can232ObjMutex);
+
+    while ((NULL == m_can232obj.m_rcvList.pHead) && m_can232obj.m_bRun) {
+        if (timeout) {
+            if (ETIMEDOUT == pthread_cond_timedwait(&m_rcvCond, &m_can232ObjMutex, &deadline)) break;
+        } else {
+            pthread_cond_wait(&m_rcvCond, &m_can232ObjMutex);
+        }
+    }
+
+    if ((NULL != m_can232obj.m_rcvList.pHead) &&
+            (NULL != m_can232obj.m_rcvList.pHead->pObject)) {
+        memcpy(pMsg, m_can232obj.m_rcvList.pHead->pObject, sizeof( canalMsg));
+        dll_removeNode(&m_can232obj.m_rcvList, m_can232obj.m_rcvList.pHead);
+        rv = CANAL_ERROR_SUCCESS;
+    } else if (!m_can232obj.m_bRun) {
+        rv = CANAL_ERROR_NOT_OPEN;
+    }
+
+    UNLOCK_MUTEX(m_can232ObjMutex);
+
+    return rv;
+}
+
+//------------------------------------------------------------------------------
+//  writeMsgBlocking
+//------------------------------------------------------------------------------
+
+int CCAN232Obj::writeMsgBlocking(PCANALMSG pCanalMsg, unsigned long timeout)
+{
+    int rv = CANAL_ERROR_TIMEOUT;
+    struct timespec deadline;
+
+    if ((NULL == pCanalMsg) || (pCanalMsg->sizeData > 8)) return CANAL_ERROR_PARAMETER;
+    if (!m_can232obj.m_bRun) return CANAL_ERROR_NOT_OPEN;
+
+    dllnode *pNode = new dllnode;
+    canalMsg *pnewMsg = new canalMsg;
+    pNode->pObject = pnewMsg;
+    pNode->pKey = NULL;
+    pNode->pstrKey = NULL;
+    memcpy(pnewMsg, pCanalMsg, sizeof( canalMsg));
+
+    if (timeout) deadlineIn(&deadline, timeout);
+
+    LOCK_MUTEX(m_can232ObjMutex);
+
+    while ((m_can232obj.m_sndList.nCount >= CAN232_MAX_SNDMSG) && m_can232obj.m_bRun) {
+        if (timeout) {
+            if (ETIMEDOUT == pthread_cond_timedwait(&m_sndCond, &m_can232ObjMutex, &deadline)) break;
+        } else {
+            pthread_cond_wait(&m_sndCond, &m_can232ObjMutex);
+        }
+    }
+
+    if (!m_can232obj.m_bRun) {
+        rv = CANAL_ERROR_NOT_OPEN;
+    } else if (m_can232obj.m_sndList.nCount < CAN232_MAX_SNDMSG) {
+        dll_addNode(&m_can232obj.m_sndList, pNode);
+        pNode = NULL;
+        rv = CANAL_ERROR_SUCCESS;
+    }
+
+    UNLOCK_MUTEX(m_can232ObjMutex);
+
+    if (NULL != pNode) {
+        delete pnewMsg;
+        delete pNode;
+    }
 
     return rv;
 }
@@ -691,6 +808,7 @@ void *workThread(void *pObject)
                                 if (can232ToCanal(pcan232obj->m_can232obj.m_receiveBuf, pMsg)) {
                                     pNode->pObject = pMsg;
                                     dll_addNode(&pcan232obj->m_can232obj.m_rcvList, pNode);
+                                    pthread_cond_broadcast(&pcan232obj->m_rcvCond);
                                     // Update statistics
                                     pcan232obj->m_can232obj.m_stat.cntReceiveData += pMsg->sizeData;
                                     pcan232obj->m_can232obj.m_stat.cntReceiveFrames += 1;
@@ -739,6 +857,7 @@ void *workThread(void *pObject)
 
             memcpy(&msg, pcan232obj->m_can232obj.m_sndList.pHead->pObject, sizeof( canalMsg));
             dll_removeNode(&pcan232obj->m_can232obj.m_sndList, pcan232obj->m_can232obj.m_sndList.pHead);
+            pthread_cond_broadcast(&pcan232obj->m_sndCond);
 
             // Must be a valid standard id
             if (!(msg.flags & CANAL_IDFLAG_EXTENDED) && (msg.id > 0x7ff)) {

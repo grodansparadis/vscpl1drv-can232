@@ -52,6 +52,11 @@ are normally refused. Use the configuration string instead.
 
 ## Use it in the VSCP daemon
 
+On Linux the daemon's user, **vscp**, must be in the group of the serial port
+(usually `dialout`): `sudo usermod -a -G dialout vscp`, then
+`sudo systemctl restart vscpd`. See
+[Important on Linux](README.md#important-on-linux-access-to-the-serial-port).
+
 ```json
 "drivers": {
   "level1": [

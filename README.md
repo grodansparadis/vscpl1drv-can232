@@ -14,6 +14,17 @@
 
 VSCP Level I (CANAL) driver for the [Lawicel CAN232](https://www.can232.com/) serial CAN adapter. The driver lets VSCP software (and any CANAL-compatible application) talk to a CAN bus through a CAN232 adapter on Linux, Windows, macOS and Raspberry Pi.
 
+## Important on Linux: access to the serial port
+
+> The user that runs the program that loads the driver must be allowed to read and write the serial port, or the driver cannot open it. The VSCP daemon runs as the user **vscp**: add it to the group of the port (**dialout** on Debian, Ubuntu and Raspberry Pi OS) and restart the daemon:
+>
+> ```bash
+> sudo usermod -a -G dialout vscp
+> sudo systemctl restart vscpd
+> ```
+>
+> For your own user (VSCP Works, vscp-cli): `sudo usermod -a -G dialout $USER`, then log out and in again. More in the [manual](https://grodansparadis.github.io/vscpl1drv-can232/#/?id=important-on-linux-access-to-the-serial-port).
+
 ## Versioning
 
 Releases use calendar versioning: `YYYY.MM.patch`. CMake generates the year and month

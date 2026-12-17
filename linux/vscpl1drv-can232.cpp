@@ -278,6 +278,32 @@ CanalReceive (long handle, PCANALMSG pCanalMsg)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+// CanalBlockingSend
+//
+
+extern "C" int
+CanalBlockingSend (long handle, PCANALMSG pCanalMsg, unsigned long timeout)
+{
+  CCAN232Obj *pdrvObj = theApp.getDriverObject (handle);
+
+  if (NULL == pdrvObj) return CANAL_ERROR_NOT_OPEN;
+  return pdrvObj->writeMsgBlocking (pCanalMsg, timeout);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// CanalBlockingReceive
+//
+
+extern "C" int
+CanalBlockingReceive (long handle, PCANALMSG pCanalMsg, unsigned long timeout)
+{
+  CCAN232Obj *pdrvObj = theApp.getDriverObject (handle);
+
+  if (NULL == pdrvObj) return CANAL_ERROR_NOT_OPEN;
+  return pdrvObj->readMsgBlocking (pCanalMsg, timeout);
+}
+
+///////////////////////////////////////////////////////////////////////////////
 // CanalDataAvailable
 //
 
