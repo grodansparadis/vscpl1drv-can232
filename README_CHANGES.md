@@ -7,10 +7,15 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v1.1.3 - 2026-12-17
+
 - Build against vscp master 895b7918f: the serial port is opened with O_NOCTTY, so unplugging the adapter no longer sends SIGHUP to the program that loaded the driver (it stopped the VSCP daemon)
 - When the adapter was unplugged the driver spun for ever reading the port (a hung-up port reads 0, not -1) while holding its lock, so the program that loaded it (the VSCP daemon) could not stop
 - CanalBlockingSend and CanalBlockingReceive on Linux and macOS (a timeout of 0 waits forever, CanalClose wakes a waiting caller), so the VSCP daemon no longer polls the driver
 - Docs: on Linux the user that runs the VSCP daemon (vscp) must be in the dialout group, and how to add it
+
+## v1.1.2 - 2026-12-15
+
 - Fix the Linux open check: a closed port (fd -1) was taken as open, so the serial port was never opened
 - Build against vscp master 6161b4765 (Comm::isOpen() fix)
 - Build against the latest vscp master (d75d4f5c6)
