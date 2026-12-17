@@ -777,7 +777,11 @@ void *workThread(void *pObject)
 
         c = pcan232obj->m_can232obj.m_comm.readChar(&cnt);
 
-        while (-1 != cnt) {
+        // read() returns -1 when no character is waiting and 0 when the port
+        // has hung up (adapter unplugged); only a count above zero is data.
+        // Testing for -1 alone spun here for ever, holding the mutex, when the
+        // adapter went away, so the driver could not be closed.
+        while (cnt > 0) {
 
             bActivity = true;
 
@@ -903,7 +907,7 @@ void *workThread(void *pObject)
             int ackRetries = 0;
             do {
                 c = pcan232obj->m_can232obj.m_comm.readChar(&cnt);
-                if (-1 == cnt) {
+                if (cnt <= 0) {
                     // Give the adapter up to ~1 s to answer, then give up so
                     // the mutex is not held forever
                     if (++ackRetries > 100) break;
