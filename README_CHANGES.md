@@ -8,6 +8,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 ## Unreleased
 
 - Docs: install with apt from the VSCP apt repository, https://apt.vscp.org
+
 ## v1.1.3 - 2026-12-17
 
 - Build against vscp master 895b7918f: the serial port is opened with O_NOCTTY, so unplugging the adapter no longer sends SIGHUP to the program that loaded the driver (it stopped the VSCP daemon)
