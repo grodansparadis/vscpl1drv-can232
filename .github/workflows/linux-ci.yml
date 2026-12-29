@@ -3,10 +3,10 @@ name: Linux CI
 on:
   push:
     branches: [ main, master, develop ]
-    tags:
-      - 'v*'
+    # Tags are built by release.yml
   pull_request:
     branches: [ main, master, develop ]
+  workflow_call: # From release.yml
 
 jobs:
   build-linux:

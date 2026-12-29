@@ -5,6 +5,10 @@ Add each change under **Unreleased** when it is made. When a release is
 tagged, rename **Unreleased** to the version and date, and start a new
 **Unreleased** section above it.
 
+## Unreleased
+
+- CI: a release workflow (release.yml): pushing a version tag builds everything, checks the files and the Debian packages, publishes the GitHub release with this file's section as its notes, and starts the PDF manual. The build workflows build branches only; tags are built by the release
+
 ## v1.1.6 - 2026-12-29
 
 - Packages: the Linux, Raspberry Pi and macOS packages include the man page (the CI builds install pandoc, which makes it)
