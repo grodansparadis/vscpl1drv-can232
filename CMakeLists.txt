@@ -113,6 +113,10 @@ elseif(APPLE)
 else()
     # Linux-specific packaging
     set(CPACK_GENERATOR "DEB;RPM;TGZ")
+    # The TGZ needs DESTDIR for the absolute driver path (see the file)
+    set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/cpack-options.cmake")
+    # /var/lib belongs to the system, not to this package
+    set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /var /var/lib)
     set(CPACK_DEBIAN_PACKAGE_MAINTAINER "VSCP Project")
     set(CPACK_DEBIAN_PACKAGE_SECTION "libs")
     set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")

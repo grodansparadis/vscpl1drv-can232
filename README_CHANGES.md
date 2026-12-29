@@ -5,6 +5,10 @@ Add each change under **Unreleased** when it is made. When a release is
 tagged, rename **Unreleased** to the version and date, and start a new
 **Unreleased** section above it.
 
+## v1.1.5 - 2026-12-29
+
+- Packages: on Linux the driver is installed to /var/lib/vscp/drivers/level1 as vscpl1drv-can232.so (with its versioned names), where the VSCP daemon looks for Level I drivers and where the documentation's configuration example points; it was /usr/drivers/level1/libvscpl1drv-can232.so. The packages no longer hold the static library or the headers, and now hold README.md and LICENSE. The Linux TGZ holds the same tree as the packages
+
 ## v1.1.4 - 2026-12-29
 
 - Packages: the Linux and Raspberry Pi packages are built in Debian bookworm (the Linux one was built on ubuntu-latest and needed glibc 2.42, so it installed nowhere), arm64 natively; their Depends are the C and C++ runtime the driver links with (found by dpkg-shlibdeps, named for the cross-built armhf package), not libvscp1

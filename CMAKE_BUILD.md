@@ -177,8 +177,9 @@ cpack -G DEB -D CPACK_DEBIAN_PACKAGE_MAINTAINER="Your Name"
 
 ## Notes
 
-- The shared library is built as `libvscpl1drv-can232.so` with version information
-- A static library variant is also built as `libvscpl1drv-can232.a`
+- The driver is built as `vscpl1drv-can232.so` with version information and installed to
+  `/var/lib/vscp/drivers/level1`, where the VSCP daemon looks for Level I drivers
+- A static library variant is also built as `libvscpl1drv-can232.a`; it is not installed
 - Man page generation requires `pandoc` to be installed
 - All compiler flags (warnings, optimization, etc.) match the original Autotools configuration
 - CPack configuration is defined in `CMakeLists.txt` and includes platform-specific generators

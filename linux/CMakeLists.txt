@@ -110,14 +110,19 @@ if(BUILD_TESTS)
 endif()
 
 # Installation
+#
+# The driver goes to /var/lib/vscp/drivers/level1, where the VSCP daemon
+# looks for Level I drivers, as vscpl1drv-can232.so (no "lib" prefix) with
+# its versioned names. The static library and the headers are build
+# products only and are not installed.
+include(GNUInstallDirs)
+set(DRIVER_INSTALL_DIR "/var/lib/vscp/drivers/level1" CACHE PATH "Where the driver is installed")
+set_target_properties(vscpl1drv-can232 PROPERTIES PREFIX "")
 install(TARGETS vscpl1drv-can232
-    LIBRARY DESTINATION drivers/level1)
+    LIBRARY DESTINATION ${DRIVER_INSTALL_DIR})
 
-install(TARGETS vscpl1drv-can232-static
-    ARCHIVE DESTINATION drivers/level1)
-
-install(FILES ${CAN232DRV_HEADERS}
-    DESTINATION include)
+install(FILES ${CMAKE_SOURCE_DIR}/README.md ${CMAKE_SOURCE_DIR}/LICENSE
+    DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
 # Install man page if pandoc is available
 find_program(PANDOC pandoc)
