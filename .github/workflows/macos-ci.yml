@@ -20,6 +20,10 @@ jobs:
         with:
           fetch-depth: 0
 
+      # pandoc makes the man page, which the package then includes
+      - name: Install pandoc
+        run: brew install pandoc
+
       - name: Configure CMake
         run: |
           cmake -B build -S . \

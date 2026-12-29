@@ -23,7 +23,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates cmake crossbuild-essential-armhf file git python3
+            build-essential ca-certificates cmake crossbuild-essential-armhf file git pandoc python3
 
       - name: Checkout code
         uses: actions/checkout@v7

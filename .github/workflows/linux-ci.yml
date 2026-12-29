@@ -23,7 +23,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates cmake file git python3 rpm
+            build-essential ca-certificates cmake file git pandoc python3 rpm
 
       - name: Checkout code
         uses: actions/checkout@v7

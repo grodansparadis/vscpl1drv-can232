@@ -7,6 +7,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Packages: the Linux, Raspberry Pi and macOS packages include the man page (the CI builds install pandoc, which makes it)
 - Man page: the VSCP daemon configuration example loads the driver from /var/lib/vscp/drivers/level1/vscpl1drv-can232.so, where the Linux packages install it
 
 ## v1.1.5 - 2026-12-29
