@@ -108,7 +108,7 @@ Uses serial USB adapter 1 at 57600 baud with filters/masks open to receive all m
         config="com1"
         flags="0"
         translation="0x02"
-        path="/program files/vscpd/drivers/level1/vscpl1drv-can232.so"
+        path="/var/lib/vscp/drivers/level1/vscpl1drv-can232.so"
         guid="FF:FF:FF:FF:FF:FF:FF:F5:01:00:00:00:00:00:00:04"
 />
 ```
