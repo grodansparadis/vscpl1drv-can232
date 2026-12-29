@@ -11,19 +11,27 @@ on:
 jobs:
   build-rpi-armhf:
     runs-on: ubuntu-latest
+    # Cross-built in Debian bookworm (the base of Raspberry Pi OS bookworm),
+    # so the driver needs no newer C library than the Pi has
+    container: debian:bookworm
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
+      # git before the checkout: the version counts this month's commits
+      - name: Install armhf cross toolchain and packaging tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates cmake crossbuild-essential-armhf file git python3
+
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Install armhf cross toolchain and packaging tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf rpm
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Configure CMake (cross-compile armhf)
         run: |

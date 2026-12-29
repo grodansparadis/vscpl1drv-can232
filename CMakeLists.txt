@@ -116,9 +116,19 @@ else()
     set(CPACK_DEBIAN_PACKAGE_MAINTAINER "VSCP Project")
     set(CPACK_DEBIAN_PACKAGE_SECTION "libs")
     set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
-    set(CPACK_DEBIAN_PACKAGE_DEPENDS "libvscp1 (>= 1.0.0)")
-    # RPM packaging
-    set(CPACK_RPM_PACKAGE_REQUIRES "libvscp1 >= 1.0.0")
+    # The driver links only with the C and C++ runtime. A native build finds
+    # those with dpkg-shlibdeps; it can not read the libraries of another
+    # architecture, so a cross build (armhf, Debian bookworm, GCC 12) names
+    # them. -DCPACK_DEBIAN_PACKAGE_DEPENDS=... overrides.
+    if(CMAKE_CROSSCOMPILING)
+        set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS OFF)
+        if(NOT CPACK_DEBIAN_PACKAGE_DEPENDS)
+            set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6 (>= 2.34), libgcc-s1 (>= 3.0), libstdc++6 (>= 12)")
+        endif()
+    else()
+        set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    endif()
+    # RPM packaging (rpmbuild finds the libraries itself)
     set(CPACK_RPM_PACKAGE_LICENSE "MIT")
     # Use "x64" instead of "amd64"/"x86_64" in package file names
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")

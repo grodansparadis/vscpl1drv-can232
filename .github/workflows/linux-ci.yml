@@ -11,19 +11,27 @@ on:
 jobs:
   build-linux:
     runs-on: ubuntu-latest
+    # Built in Debian bookworm, so the driver runs on Debian 12, Ubuntu 22.04
+    # and newer (ubuntu-latest has a newer C library than those)
+    container: debian:bookworm
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
+      # git before the checkout: the version counts this month's commits
+      - name: Install build and packaging dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates cmake file git python3 rpm
+
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Install packaging dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y rpm
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Test calendar versioning
         run: python3 tests/test_versioning.py
