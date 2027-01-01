@@ -2,7 +2,7 @@
 // com_macos.cpp: macOS-specific serial communication implementation
 //
 // This file is part of vscpl1drv-can232
-// Copyright (C) 2000-2026 Ake Hedman, Grodans Paradis AB
+// Copyright (C) 2000-2027 Ake Hedman, Grodans Paradis AB
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public

@@ -73,7 +73,7 @@ MIT License. See [COPYRIGHT](linux/doc-pak/COPYRIGHT) for details.
 
 ----
 
-Copyright © 2000-2026 Ake Hedman and contributors, [the VSCP project](https://www.vscp.org)
+Copyright © 2000-2027 Ake Hedman and contributors, [the VSCP project](https://www.vscp.org)
 
 ## Manual as PDF
 

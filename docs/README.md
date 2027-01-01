@@ -68,4 +68,4 @@ On Linux, slcan adapters can also be used through SocketCAN with `slcand`.
 | `man/vscpl1drv-can232.1.md` | The man page. |
 
 
-Copyright (C) 2000-2026 Ake Hedman, Grodans Paradis AB. MIT license.
+Copyright (C) 2000-2027 Ake Hedman, Grodans Paradis AB. MIT license.
